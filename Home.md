@@ -18,6 +18,5 @@
      这里提供一种在gradle3.2.0版本上可行的方案。
 ## 方案原理
 ### aar构成
-    ![image](http://github.com/xudadade/aarpackage/picture/1800458728.jpg)
-    ![](picture/1800458728.jpg)
+    ![image](https://github.com/xudadade/aarpackage/blob/master/picture/1800458728.jpg)
    
