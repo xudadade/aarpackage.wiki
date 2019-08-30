@@ -81,12 +81,15 @@
         自定义任务embeddedAssets
         处理release下模式下的 Assets文件。
         assets文件不需要编译，仅仅参与打包流程即可，这个任务相对独立。因此这里额外写一个任务，用作打包项目中所有module包括依赖的私有 
-        三方库（aar）中的 
-        assets文件。
+        三方库（aar）中的 assets文件。
         依赖关系如下：
           generateReleaseAssets ---> embeddedAssets   --->  compileReleaseShaders
         这样依赖的原因是，生成或打包assets的任务依赖compileReleaseShaders，在这两个任务之间插入一个自定义任务，追加assets文件的源 
         文件路径。即将解压后的三方aar包中的assets路径追加到系统task打包路径中。
+
+
+![image](https://github.com/xudadade/aarpackage/blob/master/picture/1785229.jpg)
+![image](https://github.com/xudadade/aarpackage/blob/master/picture/1395454012.jpg)
 
     2)、processReleaseManifest
         自定义任务embeddedManifests
@@ -96,16 +99,18 @@
        自定义任务使用了ManifestMerger2进行合并。
         依赖关系如下：
         bundleReleaseAar ---> embeddedManifests ---> processReleaseManifest
+![image](https://github.com/xudadade/aarpackage/blob/master/picture/987441607.jpg)
     
     3)、transformNativeLibsWithSyncJniLibsForRelease
         自定义任务embeddedJniLibs
         合并所有aar包中的so库文件。so库文件也是相对比较独立的，所以这里的自定义任务也是比较简单，仅仅是将三方aar中的so库都复制到打包项目中的build中的对应目录下，即$build_dir/intermediates/jniLibs/release。在aar打包时，会将这个止录下的所有so库都打包进aar中。
-    
+![image](https://github.com/xudadade/aarpackage/blob/master/picture/268236008.jpg) 
+   
     4)、generateReleaseResources
         合并资源文件。这个任务类似assets文件的处理，将所有aar的res资源目录下的文件路径全部追加到当前打包module的资源路径集合中。在打包时，会包含这个目录下的所有资源文件。
       依赖关系如下：
         generateReleaseResources ---> embeddedLibraryResources  ---> compileReleaseShaders
-       
+![image](https://github.com/xudadade/aarpackage/blob/master/picture/368180527.jpg)     
       
      
     5）、合并class文件
@@ -114,6 +119,8 @@
         这里主要做的工作是将三方aar中的classes.jar包进行解压。如果依赖的三方本来就是jar形式，则将这个jar包复制进libs目录中。
         依赖关系如下：
                bundleReleaseAar ---> embeddedthirdpartAars ---> embedRClass
+![image](https://github.com/xudadade/aarpackage/blob/master/picture/819932048.jpg)  
+
     6)、generateReleaseRFile
        自定义任务embedRClass、collectRClass、generateRJava
        R文件的处理，R文件是最难处理的地方。所有的aar包中都会有一份R.txt，这个R.txt是对应aar中的资源id对应的索引，并且已经是分配了id 
@@ -140,5 +147,8 @@
             bundleReleaseAar ---> embeddedthirdpartAars ---> embedRClass ---> collectRClass 
              ---> compileReleaseJavaWithJavac ---> generateRJava ---> generateReleaseRFile
         
+![image](https://github.com/xudadade/aarpackage/blob/master/picture/293288897.jpg)  
+![image](https://github.com/xudadade/aarpackage/blob/master/picture/447452497.jpg)
 
+       7)、还有BuildConfig、proguard.txt合并问题目前尚无时间处理，这个后面有时间再看一下。
         
